@@ -1,0 +1,123 @@
+<div class="admin-shell d-flex min-vh-100">
+  @if (sidebarOpen()) {
+    <div class="sidebar-backdrop d-lg-none" (click)="closeSidebar()"></div>
+  }
+
+  <aside class="sidebar d-flex flex-column" [class.open]="sidebarOpen()">
+    <div class="sidebar-brand d-flex align-items-center justify-content-between px-3 py-3 border-bottom border-secondary-subtle border-opacity-25">
+      <a routerLink="/employees" class="d-flex align-items-center gap-2 text-decoration-none text-white" (click)="closeSidebar()">
+        <span class="brand-icon d-inline-flex align-items-center justify-content-center rounded-2">
+          <i class="bi bi-people-fill"></i>
+        </span>
+        <div>
+          <div class="fw-bold lh-sm">EMS Portal</div>
+          <div class="small text-secondary" style="font-size: 0.72rem;">Workforce Admin</div>
+        </div>
+      </a>
+      <button
+        type="button"
+        class="btn btn-sm btn-link text-white d-lg-none"
+        aria-label="Close navigation"
+        (click)="closeSidebar()">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+
+    <nav class="flex-grow-1 p-3">
+      <div class="text-uppercase text-secondary fw-semibold mb-2 px-2" style="font-size: 0.7rem; letter-spacing: 0.06em;">
+        Navigation
+      </div>
+      <ul class="nav flex-column gap-1">
+        <li class="nav-item">
+          <a
+            routerLink="/employees"
+            [routerLinkActiveOptions]="{ exact: true }"
+            routerLinkActive="active"
+            class="nav-link d-flex align-items-center gap-2 rounded-2 px-3 py-2"
+            (click)="closeSidebar()">
+            <i class="bi bi-grid-1x2-fill"></i>
+            <span>Employee Directory</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a
+            routerLink="/employees/add"
+            routerLinkActive="active"
+            class="nav-link d-flex align-items-center gap-2 rounded-2 px-3 py-2"
+            (click)="closeSidebar()">
+            <i class="bi bi-person-plus-fill"></i>
+            <span>Add Employee</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+    <div class="p-3 border-top border-secondary-subtle border-opacity-25">
+      @if (currentUser(); as user) {
+        <div class="d-flex align-items-center gap-2 mb-3 px-2">
+          <div class="avatar-circle d-flex align-items-center justify-content-center fw-semibold text-white">
+            {{ user.username.charAt(0).toUpperCase() }}
+          </div>
+          <div class="overflow-hidden">
+            <div class="text-white small fw-semibold text-truncate">{{ user.username }}</div>
+            <div class="text-secondary text-truncate" style="font-size: 0.75rem;">{{ user.email }}</div>
+          </div>
+        </div>
+      }
+      <button
+        type="button"
+        class="btn btn-outline-light btn-sm w-100 d-flex align-items-center justify-content-center gap-2"
+        (click)="requestLogout()">
+        <i class="bi bi-box-arrow-right"></i>
+        <span>Logout</span>
+      </button>
+    </div>
+  </aside>
+
+  <div class="main-area flex-grow-1 d-flex flex-column min-w-0">
+    <header class="topbar bg-white border-bottom px-3 px-lg-4 py-2 d-flex align-items-center justify-content-between">
+      <div class="d-flex align-items-center gap-3">
+        <button
+          type="button"
+          class="btn btn-outline-secondary btn-sm d-lg-none"
+          aria-label="Open navigation"
+          (click)="toggleSidebar()">
+          <i class="bi bi-list fs-5"></i>
+        </button>
+        <div>
+          <h2 class="h6 fw-semibold mb-0 text-dark">Employee Management System</h2>
+          <span class="text-secondary small d-none d-sm-inline">Secure Workforce Administration</span>
+        </div>
+      </div>
+
+      <div class="d-flex align-items-center gap-3">
+        @if (currentUser(); as user) {
+          <span class="badge bg-light text-dark border px-3 py-2 fw-medium d-none d-md-inline-flex align-items-center gap-2">
+            <i class="bi bi-person-check-fill text-primary"></i>
+            {{ user.username }}
+          </span>
+        }
+        <button
+          type="button"
+          class="btn btn-outline-danger btn-sm d-flex align-items-center gap-1"
+          (click)="requestLogout()">
+          <i class="bi bi-box-arrow-right"></i>
+          <span class="d-none d-sm-inline">Logout</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="flex-grow-1 p-3 p-lg-4">
+      <router-outlet />
+    </main>
+  </div>
+</div>
+
+<app-confirm-dialog
+  [visible]="showLogoutConfirm()"
+  title="Confirm Logout"
+  message="Are you sure you want to log out of the Employee Management System?"
+  confirmText="Logout"
+  [danger]="false"
+  (confirmed)="confirmLogout()"
+  (cancelled)="cancelLogout()" />

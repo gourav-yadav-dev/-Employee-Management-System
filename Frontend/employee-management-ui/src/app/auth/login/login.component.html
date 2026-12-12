@@ -1,0 +1,101 @@
+<div class="login-wrapper d-flex align-items-center justify-content-center min-vh-100 p-3">
+  <div class="login-card card-elevated p-4 p-md-5 w-100">
+    <div class="text-center mb-4">
+      <div class="brand-badge mx-auto mb-3 d-flex align-items-center justify-content-center">
+        <i class="bi bi-people-fill fs-3 text-white"></i>
+      </div>
+      <h1 class="h4 fw-bold text-dark mb-1">Employee Management System</h1>
+      <p class="text-secondary small mb-0">Sign in to manage workforce records</p>
+    </div>
+
+    @if (errorMessage()) {
+      <div class="alert alert-danger d-flex align-items-center py-2 px-3 small" role="alert">
+        <i class="bi bi-exclamation-circle-fill me-2 flex-shrink-0"></i>
+        <span>{{ errorMessage() }}</span>
+      </div>
+    }
+
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate>
+      <div class="mb-3">
+        <label for="usernameOrEmail" class="form-label fw-medium small">
+          Username or Email <span class="text-danger">*</span>
+        </label>
+        <div class="input-group">
+          <span class="input-group-text bg-light border-end-0 text-secondary">
+            <i class="bi bi-person"></i>
+          </span>
+          <input
+            id="usernameOrEmail"
+            type="text"
+            class="form-control border-start-0"
+            placeholder="Enter username or email"
+            formControlName="usernameOrEmail"
+            autocomplete="username"
+            [class.is-invalid]="hasError('usernameOrEmail', 'required') || hasError('usernameOrEmail', 'maxlength')" />
+        </div>
+        @if (hasError('usernameOrEmail', 'required')) {
+          <div class="invalid-feedback d-block">Username or Email is required.</div>
+        } @else if (hasError('usernameOrEmail', 'maxlength')) {
+          <div class="invalid-feedback d-block">Cannot exceed 150 characters.</div>
+        }
+      </div>
+
+      <div class="mb-3">
+        <label for="password" class="form-label fw-medium small">
+          Password <span class="text-danger">*</span>
+        </label>
+        <div class="input-group">
+          <span class="input-group-text bg-light border-end-0 text-secondary">
+            <i class="bi bi-lock"></i>
+          </span>
+          <input
+            id="password"
+            [type]="showPassword() ? 'text' : 'password'"
+            class="form-control border-start-0 border-end-0"
+            placeholder="Enter your password"
+            formControlName="password"
+            autocomplete="current-password"
+            [class.is-invalid]="hasError('password', 'required')" />
+          <button
+            type="button"
+            class="btn btn-outline-secondary border-start-0 bg-light text-secondary"
+            (click)="togglePasswordVisibility()"
+            [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+            title="{{ showPassword() ? 'Hide password' : 'Show password' }}">
+            <i class="bi" [class]="showPassword() ? 'bi-eye-slash' : 'bi-eye'"></i>
+          </button>
+        </div>
+        @if (hasError('password', 'required')) {
+          <div class="invalid-feedback d-block">Password is required.</div>
+        }
+      </div>
+
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <div class="form-check">
+          <input
+            id="rememberMe"
+            type="checkbox"
+            class="form-check-input"
+            formControlName="rememberMe" />
+          <label class="form-check-label small text-secondary" for="rememberMe">
+            Remember me
+          </label>
+        </div>
+        <span class="small text-muted">JWT Secured</span>
+      </div>
+
+      <button
+        type="submit"
+        class="btn btn-primary w-100 py-2 fw-semibold"
+        [disabled]="isSubmitting()">
+        @if (isSubmitting()) {
+          <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+          Signing in...
+        } @else {
+          <i class="bi bi-box-arrow-in-right me-2"></i>
+          Sign In
+        }
+      </button>
+    </form>
+  </div>
+</div>

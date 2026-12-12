@@ -1,0 +1,70 @@
+.sidebar {
+  width: 256px;
+  min-width: 256px;
+  background-color: var(--ems-sidebar-bg);
+  color: #cbd5e1;
+  transition: transform 0.2s ease-in-out;
+  z-index: 1040;
+}
+
+.brand-icon {
+  width: 36px;
+  height: 36px;
+  background-color: var(--ems-primary);
+  color: #fff;
+}
+
+.nav-link {
+  color: #cbd5e1;
+  font-size: 0.9rem;
+  font-weight: 500;
+
+  &:hover {
+    background-color: var(--ems-sidebar-hover);
+    color: #fff;
+  }
+
+  &.active {
+    background-color: var(--ems-primary);
+    color: #fff;
+  }
+}
+
+.avatar-circle {
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  border-radius: 50%;
+  background-color: var(--ems-primary);
+  font-size: 0.85rem;
+}
+
+.main-area {
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.topbar {
+  min-height: 60px;
+}
+
+.sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  z-index: 1035;
+}
+
+@media (max-width: 991.98px) {
+  .sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    transform: translateX(-100%);
+
+    &.open {
+      transform: translateX(0);
+    }
+  }
+}

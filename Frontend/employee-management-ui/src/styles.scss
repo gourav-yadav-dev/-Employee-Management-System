@@ -1,0 +1,54 @@
+@import 'bootstrap/dist/css/bootstrap.min.css';
+@import 'bootstrap-icons/font/bootstrap-icons.css';
+
+:root {
+  --ems-primary: #2563eb;
+  --ems-primary-dark: #1d4ed8;
+  --ems-sidebar-bg: #0f172a;
+  --ems-sidebar-hover: #1e293b;
+  --ems-surface: #ffffff;
+  --ems-bg: #f1f5f9;
+  --ems-border: #e2e8f0;
+  --ems-text: #0f172a;
+  --ems-muted: #64748b;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: var(--ems-bg);
+  color: var(--ems-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+.card-elevated {
+  background: var(--ems-surface);
+  border: 1px solid var(--ems-border);
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+}
+
+.btn-primary {
+  background-color: var(--ems-primary);
+  border-color: var(--ems-primary);
+
+  &:hover,
+  &:focus {
+    background-color: var(--ems-primary-dark);
+    border-color: var(--ems-primary-dark);
+  }
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--ems-primary);
+  box-shadow: 0 0 0 0.2rem rgba(37, 99, 235, 0.15);
+}
+
+.table > :not(caption) > * > * {
+  vertical-align: middle;
+}

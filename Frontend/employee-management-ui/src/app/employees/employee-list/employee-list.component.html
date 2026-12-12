@@ -1,0 +1,211 @@
+<div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+  <div>
+    <h1 class="h4 fw-bold text-dark mb-1">Employee Directory</h1>
+    <p class="text-secondary small mb-0">View, search, and manage active employee records</p>
+  </div>
+  <div class="d-flex gap-2">
+    <button
+      type="button"
+      class="btn btn-outline-secondary d-inline-flex align-items-center gap-2"
+      [disabled]="isLoading()"
+      (click)="loadEmployees()">
+      <i class="bi bi-arrow-clockwise"></i>
+      <span>Refresh</span>
+    </button>
+    <a routerLink="/employees/add" class="btn btn-primary d-inline-flex align-items-center gap-2 fw-medium">
+      <i class="bi bi-person-plus-fill"></i>
+      <span>Add Employee</span>
+    </a>
+  </div>
+</div>
+
+<app-summary-cards [employees]="employees()" />
+
+<div class="card-elevated overflow-hidden">
+  <div class="p-3 border-bottom bg-white d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+    <div class="input-group search-box">
+      <span class="input-group-text bg-light border-end-0 text-secondary">
+        <i class="bi bi-search"></i>
+      </span>
+      <input
+        type="text"
+        class="form-control border-start-0"
+        placeholder="Search by name, email, mobile, department, or designation..."
+        [ngModel]="searchTerm()"
+        (ngModelChange)="onSearchChange($event)" />
+      @if (searchTerm()) {
+        <button
+          type="button"
+          class="btn btn-outline-secondary border-start-0"
+          aria-label="Clear search"
+          (click)="clearSearch()">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      }
+    </div>
+
+    <div class="d-flex align-items-center gap-2 flex-shrink-0">
+      <label for="pageSizeSelect" class="small text-secondary mb-0">Rows:</label>
+      <select
+        id="pageSizeSelect"
+        class="form-select form-select-sm w-auto"
+        [ngModel]="pageSize()"
+        (ngModelChange)="onPageSizeChange($event)">
+        <option [ngValue]="5">5</option>
+        <option [ngValue]="10">10</option>
+        <option [ngValue]="25">25</option>
+      </select>
+    </div>
+  </div>
+
+  @if (isLoading()) {
+    <app-loading-spinner message="Loading active employees..." />
+  } @else if (errorMessage()) {
+    <div class="p-5 text-center">
+      <div class="text-danger mb-2">
+        <i class="bi bi-exclamation-triangle-fill fs-2"></i>
+      </div>
+      <h2 class="h6 fw-semibold text-dark">Unable to Load Employees</h2>
+      <p class="text-secondary small mb-3">{{ errorMessage() }}</p>
+      <button type="button" class="btn btn-primary btn-sm" (click)="loadEmployees()">
+        <i class="bi bi-arrow-clockwise me-1"></i> Try Again
+      </button>
+    </div>
+  } @else if (employees().length === 0) {
+    <div class="p-5 text-center">
+      <div class="text-secondary mb-2">
+        <i class="bi bi-people fs-1"></i>
+      </div>
+      <h2 class="h6 fw-semibold text-dark">No Active Employees Yet</h2>
+      <p class="text-secondary small mb-3">Get started by adding your first employee record.</p>
+      <a routerLink="/employees/add" class="btn btn-primary btn-sm">
+        <i class="bi bi-person-plus-fill me-1"></i> Add Employee
+      </a>
+    </div>
+  } @else if (filteredEmployees().length === 0) {
+    <div class="p-5 text-center">
+      <div class="text-secondary mb-2">
+        <i class="bi bi-search fs-1"></i>
+      </div>
+      <h2 class="h6 fw-semibold text-dark">No Matching Employees</h2>
+      <p class="text-secondary small mb-3">No active employees matched "{{ searchTerm() }}".</p>
+      <button type="button" class="btn btn-outline-secondary btn-sm" (click)="clearSearch()">
+        Clear Search
+      </button>
+    </div>
+  } @else {
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr class="small text-uppercase text-secondary">
+            <th class="ps-3">Employee ID</th>
+            <th>Employee Name</th>
+            <th>Email</th>
+            <th>Mobile Number</th>
+            <th>Department</th>
+            <th>Designation</th>
+            <th>Joining Date</th>
+            <th>Status</th>
+            <th class="text-end pe-3">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (emp of paginatedEmployees(); track emp.id) {
+            <tr>
+              <td class="ps-3 fw-semibold text-secondary">#{{ emp.id }}</td>
+              <td class="fw-semibold text-dark">{{ emp.employeeName }}</td>
+              <td>
+                <a [href]="'mailto:' + emp.email" class="text-decoration-none text-secondary">
+                  {{ emp.email }}
+                </a>
+              </td>
+              <td class="text-secondary">{{ emp.mobileNumber }}</td>
+              <td>
+                <span class="badge bg-light text-dark border fw-medium">{{ emp.department }}</span>
+              </td>
+              <td class="text-secondary">{{ emp.designation }}</td>
+              <td class="text-secondary">{{ emp.joiningDate | date:'mediumDate' }}</td>
+              <td>
+                <span class="badge rounded-pill bg-success-subtle text-success border border-success-subtle px-2 py-1">
+                  {{ emp.status }}
+                </span>
+              </td>
+              <td class="text-end pe-3 text-nowrap">
+                <div class="d-inline-flex align-items-center justify-content-end gap-2" role="group" aria-label="Employee actions">
+                  <a
+                    [routerLink]="['/employees/view', emp.id]"
+                    class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1"
+                    title="View Employee">
+                    <i class="bi bi-eye"></i>
+                    <span class="d-none d-xl-inline">View</span>
+                  </a>
+                  <a
+                    [routerLink]="['/employees/edit', emp.id]"
+                    class="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1"
+                    title="Edit Employee">
+                    <i class="bi bi-pencil-square"></i>
+                    <span class="d-none d-xl-inline">Edit</span>
+                  </a>
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-danger d-inline-flex align-items-center gap-1"
+                    title="Delete Employee"
+                    (click)="openDeleteConfirm(emp)">
+                    <i class="bi bi-trash"></i>
+                    <span class="d-none d-xl-inline">Delete</span>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="p-3 border-top bg-white d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2">
+      <div class="small text-secondary">
+        Showing {{ showingRange().start }} to {{ showingRange().end }} of {{ showingRange().total }} active employees
+      </div>
+      <nav aria-label="Employee pagination">
+        <ul class="pagination pagination-sm mb-0">
+          <li class="page-item" [class.disabled]="currentPage() === 1">
+            <button
+              type="button"
+              class="page-link"
+              aria-label="Previous"
+              title="Previous"
+              (click)="goToPage(currentPage() - 1)">
+              <i class="bi bi-chevron-left"></i>
+            </button>
+          </li>
+          @for (page of pageNumbers(); track page) {
+            <li class="page-item" [class.active]="page === currentPage()">
+              <button type="button" class="page-link" (click)="goToPage(page)">{{ page }}</button>
+            </li>
+          }
+          <li class="page-item" [class.disabled]="currentPage() === totalPages()">
+            <button
+              type="button"
+              class="page-link"
+              aria-label="Next"
+              title="Next"
+              (click)="goToPage(currentPage() + 1)">
+              <i class="bi bi-chevron-right"></i>
+            </button>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  }
+</div>
+
+<app-confirm-dialog
+  [visible]="employeeToDelete() !== null"
+  title="Delete Employee"
+  [message]="'Are you sure you want to delete ' + (employeeToDelete()?.employeeName ?? '') + ' (ID #' + (employeeToDelete()?.id ?? '') + ')?'"
+  confirmText="Delete Employee"
+  cancelText="Cancel"
+  [danger]="true"
+  [busy]="isDeleting()"
+  (confirmed)="confirmDelete()"
+  (cancelled)="closeDeleteConfirm()" />

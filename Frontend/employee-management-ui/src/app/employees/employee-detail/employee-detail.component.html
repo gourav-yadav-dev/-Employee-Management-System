@@ -1,0 +1,134 @@
+<div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+  <div>
+    <h1 class="h4 fw-bold text-dark mb-1">Employee Details</h1>
+    <p class="text-secondary small mb-0">Complete profile and employment information</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a routerLink="/employees" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2">
+      <i class="bi bi-arrow-left"></i>
+      <span>Back</span>
+    </a>
+    @if (employee(); as emp) {
+      <a [routerLink]="['/employees/edit', emp.id]" class="btn btn-primary d-inline-flex align-items-center gap-2">
+        <i class="bi bi-pencil-square"></i>
+        <span>Edit Employee</span>
+      </a>
+    }
+  </div>
+</div>
+
+@if (isLoading()) {
+  <div class="card-elevated p-4">
+    <app-loading-spinner message="Loading employee details..." />
+  </div>
+} @else if (errorMessage()) {
+  <div class="card-elevated p-5 text-center">
+    <div class="text-danger mb-2">
+      <i class="bi bi-person-x-fill fs-1"></i>
+    </div>
+    <h2 class="h5 fw-semibold text-dark">Employee Not Found</h2>
+    <p class="text-secondary small mb-3">{{ errorMessage() }}</p>
+    <a routerLink="/employees" class="btn btn-primary btn-sm">Back to Employee List</a>
+  </div>
+} @else {
+  @if (employee(); as emp) {
+  <div class="card-elevated overflow-hidden">
+    <div class="profile-banner p-4 border-bottom d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+      <div class="d-flex align-items-center gap-3">
+        <div class="profile-avatar d-flex align-items-center justify-content-center fw-bold text-white fs-4">
+          {{ emp.employeeName.charAt(0).toUpperCase() }}
+        </div>
+        <div>
+          <div class="d-flex align-items-center gap-2 flex-wrap">
+            <h2 class="h4 fw-bold text-dark mb-0">{{ emp.employeeName }}</h2>
+            <span class="badge rounded-pill bg-success-subtle text-success border border-success-subtle px-2 py-1">
+              {{ emp.status }}
+            </span>
+          </div>
+          <div class="text-secondary small mt-1">
+            {{ emp.designation }} &middot; {{ emp.department }} &middot; Employee ID #{{ emp.id }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="p-4 p-md-5">
+      <div class="row g-4">
+        <div class="col-md-6 col-lg-4">
+          <div class="detail-label">Employee ID</div>
+          <div class="detail-value">#{{ emp.id }}</div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+          <div class="detail-label">Email Address</div>
+          <div class="detail-value">
+            <a [href]="'mailto:' + emp.email" class="text-decoration-none">{{ emp.email }}</a>
+          </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+          <div class="detail-label">Mobile Number</div>
+          <div class="detail-value">{{ emp.mobileNumber }}</div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+          <div class="detail-label">Department</div>
+          <div class="detail-value">{{ emp.department }}</div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+          <div class="detail-label">Designation</div>
+          <div class="detail-value">{{ emp.designation }}</div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+          <div class="detail-label">Joining Date</div>
+          <div class="detail-value">{{ emp.joiningDate | date:'longDate' }}</div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+          <div class="detail-label">Gender</div>
+          <div class="detail-value">{{ emp.gender || 'Not specified' }}</div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+          <div class="detail-label">Salary</div>
+          <div class="detail-value">
+            @if (emp.salary !== null && emp.salary !== undefined) {
+              {{ emp.salary | currency:'USD':'symbol':'1.2-2' }}
+            } @else {
+              Not specified
+            }
+          </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+          <div class="detail-label">Account Status</div>
+          <div class="detail-value">{{ emp.status }}</div>
+        </div>
+
+        <div class="col-12">
+          <div class="detail-label">Address</div>
+          <div class="detail-value">{{ emp.address || 'Not provided' }}</div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="detail-label">Record Created</div>
+          <div class="detail-value text-secondary">{{ emp.createdDate | date:'medium' }}</div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="detail-label">Last Modified</div>
+          <div class="detail-value text-secondary">
+            @if (emp.modifiedDate) {
+              {{ emp.modifiedDate | date:'medium' }}
+            } @else {
+              Never modified
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  }
+}
